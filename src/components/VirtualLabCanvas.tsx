@@ -212,7 +212,11 @@ export const VirtualLabCanvas: React.FC<VirtualLabCanvasProps> = ({
       ctx.strokeStyle = '#CBD5E1';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(434, 14, 212, 102, 10);
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(434, 14, 212, 102, 10);
+      } else {
+        ctx.rect(434, 14, 212, 102);
+      }
       ctx.fill();
       ctx.stroke();
 
@@ -231,13 +235,17 @@ export const VirtualLabCanvas: React.FC<VirtualLabCanvasProps> = ({
         ctx.fillText(`${Math.round(b.val)} J`, 582, y + 10);
       });
 
-      setLiveReadout({ Ep: currEp, Ek: currEk, Em: currEm, v: currV });
+      return { Ep: currEp, Ek: currEk, Em: currEm, v: currV };
     },
     [params]
   );
 
   useEffect(() => {
-    drawScene(progressRef.current);
+    const readout = drawScene(progressRef.current);
+    const id = requestAnimationFrame(() => {
+      if (readout) setLiveReadout(readout);
+    });
+    return () => cancelAnimationFrame(id);
   }, [drawScene]);
 
   useEffect(() => {
@@ -250,11 +258,13 @@ export const VirtualLabCanvas: React.FC<VirtualLabCanvasProps> = ({
       progressRef.current += 0.011;
       if (progressRef.current >= 1) {
         progressRef.current = 1;
-        drawScene(1);
+        const readout = drawScene(1);
+        if (readout) setLiveReadout(readout);
         setPlaying(false);
         return;
       }
-      drawScene(progressRef.current);
+      const readout = drawScene(progressRef.current);
+      if (readout) setLiveReadout(readout);
       animRef.current = requestAnimationFrame(tick);
     };
 
@@ -274,7 +284,8 @@ export const VirtualLabCanvas: React.FC<VirtualLabCanvasProps> = ({
   const handleResetPos = () => {
     setPlaying(false);
     progressRef.current = 0;
-    drawScene(0);
+    const readout = drawScene(0);
+    if (readout) setLiveReadout(readout);
   };
 
   const sliderKeys = Object.keys(LESSON_CONFIG.sliderLimits) as Array<keyof LabParams>;
