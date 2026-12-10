@@ -1,0 +1,6 @@
+{
+  "name": "Bengkel Fisika SMPN 10 Jember",
+  "description": "Media Pembelajaran Interaktif IPA Kelas 8 Fase D berbasis STEM dengan Lab Maya simulasi perubahan energi, usaha, daya, dan pesawat sederhana untuk SMP Negeri 10 Jember.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
